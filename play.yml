@@ -1,0 +1,13 @@
+---
+- hosts: redhat-servers
+  become: true
+  remote_user: ansible
+  roles:
+    - epel
+    - nginx
+
+- hosts: debian-servers
+  become: true
+  remote_user: ansible
+  roles:
+    - nginx
