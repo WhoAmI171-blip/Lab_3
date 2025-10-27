@@ -1,0 +1,32 @@
+---
+- name: Install Nginx on RedHat family
+  dnf: { name: nginx, state: latest }
+  when: ansible_os_family == "RedHat"
+  notify: [ "nginx restart" ]
+
+- name: Install Nginx on Debian family
+  apt: { name: nginx, state: latest, update_cache: yes }
+  when: ansible_os_family == "Debian"
+  notify: [ "nginx restart" ]
+
+- name: Place nginx.conf
+  template: { src: templates/nginx.conf, dest: /etc/nginx/nginx.conf }
+  notify: [ "nginx restart" ]
+
+- name: Ensure webroot
+  file: { path: "/var/www/{{ virtual_domain }}", state: directory }
+
+- name: Index page
+  copy:
+    dest: "/var/www/{{ virtual_domain }}/index.html"
+    content: "<html><body><h1>Hello from {{ inventory_hostname }}</h1></body></html>"
+
+- name: vhost for RedHat (conf.d)
+  template: { src: templates/nginx_vhosts.conf, dest: "/etc/nginx/conf.d/{{ virtual_domain }}.conf" }
+  when: ansible_os_family == "RedHat"
+  notify: [ "nginx restart" ]
+
+- name: vhost for Debian (sites-enabled)
+  template: { src: templates/nginx_vhosts.conf, dest: "/etc/nginx/sites-enabled/{{ virtual_domain }}.conf" }
+  when: ansible_os_family == "Debian"
+  notify: [ "nginx restart" ]

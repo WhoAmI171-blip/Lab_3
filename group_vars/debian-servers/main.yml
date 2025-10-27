@@ -1,0 +1,2 @@
+nginx_user: www-data
+virtual_domain: domain2.devops.demo

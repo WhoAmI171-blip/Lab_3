@@ -1,0 +1,2 @@
+nginx_user: nginx
+virtual_domain: domain1.devops.demo
