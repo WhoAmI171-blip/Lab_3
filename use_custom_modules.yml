@@ -1,0 +1,12 @@
+---
+- hosts: all
+  gather_facts: no
+  tasks:
+    - name: Run my_info
+      my_info:
+      register: info_out
+    - debug: var=info_out.my_info
+    - name: Run my_facts
+      my_facts:
+    - debug:
+        msg: "Host={{ inventory_hostname }} has_curl={{ hostvars[inventory_hostname]['has_curl'] }} lab_role={{ hostvars[inventory_hostname]['lab_role'] }}"
