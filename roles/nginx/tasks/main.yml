@@ -9,6 +9,14 @@
   when: ansible_os_family == "Debian"
   notify: [ "nginx restart" ]
 
+- name: Ensure log directories exist
+  file:
+    path: "{{ item }}"
+    state: directory
+  loop:
+    - /etc/nginx/conf.d
+    - /etc/nginx/sites-enabled
+
 - name: Place nginx.conf
   template: { src: templates/nginx.conf, dest: /etc/nginx/nginx.conf }
   notify: [ "nginx restart" ]
@@ -21,12 +29,12 @@
     dest: "/var/www/{{ virtual_domain }}/index.html"
     content: "<html><body><h1>Hello from {{ inventory_hostname }}</h1></body></html>"
 
-- name: vhost for RedHat (conf.d)
+- name: vhost for RedHat
   template: { src: templates/nginx_vhosts.conf, dest: "/etc/nginx/conf.d/{{ virtual_domain }}.conf" }
   when: ansible_os_family == "RedHat"
   notify: [ "nginx restart" ]
 
-- name: vhost for Debian (sites-enabled)
+- name: vhost for Debian
   template: { src: templates/nginx_vhosts.conf, dest: "/etc/nginx/sites-enabled/{{ virtual_domain }}.conf" }
   when: ansible_os_family == "Debian"
   notify: [ "nginx restart" ]
