@@ -1,15 +1,21 @@
 ---
-- name: nginx restart
-  block:
-    - name: Try systemd
-      when: ansible_service_mgr == "systemd"
-      systemd: { name: nginx, enabled: yes, state: restarted }
-    - name: Fallback without systemd
-      when: ansible_service_mgr != "systemd"
-      shell: |
-        if pidof nginx >/dev/null 2>&1; then
-          nginx -s reload
-        else
-          nginx
-        fi
-      args: { executable: /bin/bash }
+- name: restart nginx via systemd (if present)
+  listen: "nginx restart"
+  when: ansible_service_mgr == "systemd"
+  become: true
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: yes
+    state: restarted
+
+- name: restart nginx without systemd (fallback)
+  listen: "nginx restart"
+  when: ansible_service_mgr != "systemd"
+  ansible.builtin.shell: |
+    if pidof nginx >/dev/null 2>&1; then
+      nginx -s reload
+    else
+      nginx
+    fi
+  args:
+    executable: /bin/bash
