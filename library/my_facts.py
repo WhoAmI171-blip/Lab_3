@@ -31,7 +31,7 @@ def main():
     facts = {
         "has_curl":  shutil.which("curl")  is not None,
         "has_nginx": shutil.which("nginx") is not None,
-        "lab_role": "nginx-lab"
+        "lab_role": "nginx-lab", "is_container": __import__("os").path.exists("/.dockerenv")
     }
     facts.update(_os_release())
     facts["curl_version"]  = _bin_version("curl")  if facts["has_curl"]  else ""
